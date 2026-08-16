@@ -1,5 +1,59 @@
-Experimental Simple Agents Desktop App
+# Simple Agents Desktop Releases
 
-Don't download! 
+Public binary distribution repository for the Tauri desktop application. This
+repository contains release metadata and compiled installers only; private
+Tauri/Core source is not mirrored here.
 
-All rights reserved
+**Release policy effective and last verified:** 2026-08-16
+
+## Publishing
+
+Do not create, upload, edit, or delete releases manually from this repository.
+The only supported production entry point is the guarded CLI in
+`yarumolabs/simple-agents-tauri-app`:
+
+```bash
+git pull --rebase origin main
+npm run release -- --dry-run
+npm run release
+```
+
+The command pins exact remote Tauri/Core commits, rejects duplicate or active
+releases, creates a draft, builds all platforms, verifies the complete updater
+contract, and publishes only after every required file passes.
+
+## Required latest-release assets
+
+| Platform | Installer | Updater payload | Signature |
+|---|---|---|---|
+| macOS ARM64 | one `.dmg` | one `.app.tar.gz` | matching `.app.tar.gz.sig` |
+| Linux x64 | one `_amd64.deb` | the same `.deb` | matching `.deb.sig` |
+| Windows x64 | one `_x64-setup.exe` | one `.nsis.zip` | matching `.nsis.zip.sig` |
+
+The ninth asset is `latest.json`, containing exactly `darwin-aarch64`,
+`linux-x86_64`, and `windows-x86_64` entries with matching signatures and
+versioned download URLs.
+
+GitHub also displays automatic source-code ZIP/tarball links for tags. They
+contain this public repository's README, not private application source and not
+additional Actions builds.
+
+## Consumers
+
+- Tauri is configured to fetch
+  `releases/latest/download/latest.json` from this repository.
+- Linux developers can download and verify the latest `.deb` through the
+  source repository's `npm run linux:release:*` commands.
+
+Application-side automatic check/download/install UX, Apple Developer ID
+signing/notarization, and rollback validation remain separate release gates.
+The public `v0.0.64` predates strict verification and lacks a Windows updater
+entry; do not treat it as proof that the guarded three-platform contract passes.
+
+## GitHub Actions usage
+
+This repository has no workflow files. Documentation pushes consume no Actions
+minutes. Production runner usage occurs only in the private Tauri repository
+after an operator intentionally runs `npm run release`.
+
+Read `AGENTS.md` before changing repository documentation or release metadata.
